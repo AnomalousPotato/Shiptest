@@ -30,6 +30,8 @@
 	var/list/eatverbs
 	///How much reagents per bite
 	var/bite_consumption
+	///How much reagents per bite with a fork, defaults to bite_consumption in /datum/component/edible
+	var/bite_consumption_fork
 	///What you get if you microwave the food, this should be replaced once I fully re-work cooking.
 	var/microwaved_type
 	///Type of atom thats spawned after eating this item
@@ -66,6 +68,7 @@
 		tastes = tastes,\
 		eatverbs = eatverbs,\
 		bite_consumption = bite_consumption,\
+		bite_consumption_fork = bite_consumption_fork,\
 		microwaved_type = microwaved_type,\
 	)
 

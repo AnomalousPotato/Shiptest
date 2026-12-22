@@ -3,6 +3,7 @@
 	icon = 'icons/obj/food/soupsalad.dmi'
 	trash_type = /obj/item/reagent_containers/glass/bowl
 	bite_consumption = 5
+	bite_consumption_fork = 0.1
 	max_volume = 80
 	food_reagents = list(
 		/datum/reagent/consumable/nutriment = 8,

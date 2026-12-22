@@ -144,24 +144,6 @@
 	tastes = list("egg" = 1, "cheese" = 1)
 	foodtypes = EGG | BREAKFAST | DAIRY //yeah, I say this just about reaches the threshold of dairy foodgroup
 
-/obj/item/food/omelette/attackby(obj/item/W, mob/user, params)
-	if(istype(W, /obj/item/kitchen/fork))
-		var/obj/item/kitchen/fork/F = W
-		if(F.forkload)
-			to_chat(user, span_warning("You already have omelette on your fork!"))
-		else
-			F.icon_state = "forkloaded"
-			user.visible_message(span_notice("[user] takes a piece of omelette with [user.p_their()] fork!"), \
-				span_notice("You take a piece of omelette with your fork."))
-
-			var/datum/reagent/R = pick(reagents.reagent_list)
-			reagents.remove_reagent(R.type, 1)
-			F.forkload = R
-			if(reagents.total_volume <= 0)
-				qdel(src)
-		return
-	..()
-
 /obj/item/food/scotchegg
 	name = "scotch egg"
 	desc = "A boiled egg wrapped in a delicious, seasoned meatball."

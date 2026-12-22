@@ -25,27 +25,25 @@
 	attack_verb = list("attacked", "stabbed", "poked")
 	hitsound = 'sound/weapons/bladeslice.ogg'
 	armor = list("melee" = 0, "bullet" = 0, "laser" = 0, "energy" = 0, "bomb" = 0, "bio" = 0, "rad" = 0, "fire" = 50, "acid" = 30)
-	var/datum/reagent/forkload //used to eat omelette
 
 /obj/item/kitchen/fork/Initialize()
 	. = ..()
 	AddElement(/datum/element/eyestab)
 
-/obj/item/kitchen/fork/attack(mob/living/carbon/M, mob/living/carbon/user)
-	if(!istype(M))
-		return ..()
+/obj/item/kitchen/fork/pre_attack(atom/target, mob/living/user, params)
+	var/datum/component/edible/edible_component = target.GetComponent(/datum/component/edible)
 
-	if(forkload)
-		if(M == user)
-			M.visible_message(span_notice("[user] eats a delicious forkful of omelette!"))
-			M.reagents.add_reagent(forkload.type, 1)
-		else
-			M.visible_message(span_notice("[user] feeds [M] a delicious forkful of omelette!"))
-			M.reagents.add_reagent(forkload.type, 1)
-		icon_state = "fork"
-		forkload = null
+	if(edible_component)
+		edible_component.TryToEat(user, user, FALSE, src)
+		return TRUE
 	else
 		return ..()
+
+/obj/item/kitchen/fork/attack(mob/living/target_mob, mob/living/user, params)
+	if(user.a_intent != INTENT_HARM)
+		return TRUE
+
+	. = ..()
 
 /obj/item/kitchen/fork/plastic
 	name = "plastic fork"

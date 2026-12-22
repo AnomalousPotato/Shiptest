@@ -18,6 +18,8 @@ Behavior that's still missing from this component that original food items had t
 	dupe_mode = COMPONENT_DUPE_UNIQUE_PASSARGS
 	///Amount of reagents taken per bite
 	var/bite_consumption = 2
+	///How many reagents taken per bite with a fork, defaults to the value of bite_consumption
+	var/bite_consumption_fork
 	///Amount of bites taken so far
 	var/bitecount = 0
 	///Flags for food
@@ -64,6 +66,7 @@ Behavior that's still missing from this component that original food items had t
 	list/tastes,
 	list/eatverbs = list("bite","chew","nibble","gnaw","gobble","chomp"),
 	bite_consumption = 2,
+	bite_consumption_fork,
 	microwaved_type,
 	junkiness,
 	filling_color = null, //Temp var
@@ -97,6 +100,7 @@ Behavior that's still missing from this component that original food items had t
 			item.grind_results = list() //If this doesn't already exist, add it as an empty list. This is needed for the grinder to accept it.
 
 	src.bite_consumption = bite_consumption
+	src.bite_consumption_fork = bite_consumption_fork || bite_consumption
 	src.food_flags = food_flags
 	src.foodtypes = foodtypes
 	src.eat_time = eat_time
@@ -135,6 +139,7 @@ Behavior that's still missing from this component that original food items had t
 	list/tastes,
 	list/eatverbs = list("bite","chew","nibble","gnaw","gobble","chomp"),
 	bite_consumption = 2,
+	bite_consumption_fork,
 	microwaved_type,
 	filling_color = null, //Temp var
 	datum/callback/pre_eat,
@@ -146,6 +151,7 @@ Behavior that's still missing from this component that original food items had t
 
 	. = ..()
 	src.bite_consumption = bite_consumption
+	src.bite_consumption_fork = bite_consumption_fork || bite_consumption
 	src.food_flags = food_flags
 	src.foodtypes = foodtypes
 	src.eat_time = eat_time
@@ -320,7 +326,7 @@ Behavior that's still missing from this component that original food items had t
 #define EAT_TIME_FORCE_FEED (3 SECONDS)
 
 ///All the checks for the act of eating itself and
-/datum/component/edible/proc/TryToEat(mob/living/eater, mob/living/feeder, called_by_eating_loop = FALSE)
+/datum/component/edible/proc/TryToEat(mob/living/eater, mob/living/feeder, called_by_eating_loop = FALSE, obj/item/utensil)
 
 	set waitfor = FALSE // We might end up sleeping here, so we don't want to hold up anything
 
@@ -412,16 +418,16 @@ Behavior that's still missing from this component that original food items had t
 		if(eater.is_blind())
 			to_chat(eater, span_userdanger("You're forced to eat something!"))
 
-	TakeBite(eater, feeder)
+	TakeBite(eater, feeder, utensil)
 
 	//If we're not force-feeding, try take another bite
 	if(eater == feeder && eat_time)
-		INVOKE_ASYNC(src, PROC_REF(TryToEat), eater, feeder, TRUE)
+		INVOKE_ASYNC(src, PROC_REF(TryToEat), eater, feeder, TRUE, utensil)
 
 #undef EAT_TIME_FORCE_FEED
 
 ///This function lets the eater take a bite and transfers the reagents to the eater.
-/datum/component/edible/proc/TakeBite(mob/living/eater, mob/living/feeder)
+/datum/component/edible/proc/TakeBite(mob/living/eater, mob/living/feeder, obj/item/utensil)
 
 	var/atom/owner = parent
 
@@ -433,9 +439,14 @@ Behavior that's still missing from this component that original food items had t
 	playsound(eater.loc,'sound/items/eatfood.ogg', rand(10,50), TRUE)
 	if(!owner.reagents.total_volume)
 		return
-	SEND_SIGNAL(parent, COMSIG_FOOD_EATEN, eater, feeder, bitecount, bite_consumption)
-	var/fraction = min(bite_consumption / owner.reagents.total_volume, 1)
-	owner.reagents.trans_to(eater, bite_consumption, transfered_by = feeder, methods = INGEST)
+	var/bite_consumption_to_use = bite_consumption
+	if(utensil && istype(utensil, /obj/item/kitchen/fork))
+		bite_consumption_to_use = bite_consumption_fork
+	SEND_SIGNAL(parent, COMSIG_FOOD_EATEN, eater, feeder, bitecount, bite_consumption_to_use)
+	var/fraction = min(bite_consumption_to_use / owner.reagents.total_volume, 1)
+	owner.reagents.trans_to(eater, bite_consumption_to_use, transfered_by = feeder, methods = INGEST)
+	if(bite_consumption_to_use < 1 && prob(5))
+		to_chat(eater, span_warning("Eating [parent] with \a [utensil] might take a while..."))
 	bitecount++
 	check_liked(fraction, eater)
 	if(!owner.reagents.total_volume)
