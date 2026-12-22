@@ -51,7 +51,7 @@
 	attack_verb = list("prodded", "whiffed","scratched", "poked")
 	sharpness = SHARP_EDGED
 	custom_price = 50
-	var/break_chance = 25
+	var/break_chance = 1
 
 /obj/item/melee/knife/plastic/afterattack(mob/living/carbon/user)
 	.=..()

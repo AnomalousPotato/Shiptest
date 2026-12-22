@@ -54,7 +54,7 @@
 	throwforce = 0
 	custom_materials = list(/datum/material/plastic=80)
 	custom_price = 50
-	var/break_chance = 25
+	var/break_chance = 1
 
 /obj/item/kitchen/fork/plastic/afterattack(mob/living/carbon/user)
 	.=..()
@@ -85,4 +85,10 @@
 	throwforce = 0
 	custom_materials = list(/datum/material/plastic=120)
 	custom_price = 50
-	var/break_chance = 25
+	var/break_chance = 1
+
+/obj/item/kitchen/fork/plastic/afterattack(mob/living/carbon/user)
+	.=..()
+	if(prob(break_chance))
+		user.visible_message(span_danger("[user]'s fork snaps into tiny pieces in their hand."))
+		qdel(src)
